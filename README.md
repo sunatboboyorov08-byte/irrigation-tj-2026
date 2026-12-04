@@ -1,11 +1,15 @@
-<div align="center">
+# Ҳисобкунаки деҳқон: Обёрии мошинӣ / Калькулятор фермера: Машинное орошение
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Лоиҳа пурра бо **HTML5, CSS3 ва JavaScript (Vanilla JS + Chart.js)** сохта шудааст ва барои нашр дар **GitHub Pages** бидуни ягон сервер ё насби иловагӣ омода аст.
 
-  <h1>Built with AI Studio</h2>
+## Файлҳои асосӣ барои GitHub
+- `index.html` — сохтори саҳифа
+- `style.css` — ороиши муосир ва мутобиқ ба телефон
+- `app.js` — мантиқи ҳисобкунӣ, забонҳои RU/TJ, диаграммаҳо ва содироти CSV
 
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+## Чӣ тавр дар GitHub Pages нашр кунем
+1. Дар GitHub як репозиторийи нав созед (масалан `farmer-irrigation-tj`).
+2. Ҳадди ақал ин 3 файлро бор кунед: `index.html`, `style.css`, `app.js`.
+3. Ба бахши **Settings → Pages** гузаред.
+4. Дар қисми **Build and deployment → Source** варианти **Deploy from a branch** → шохаи `main` ва ҷузвдони `/ (root)`-ро интихоб кунед ва **Save** пахш намоед.
+5. Пас аз 1–2 дақиқа сомона бо суроғаи `https://<username>.github.io/<repo-name>/` кушода мешавад.

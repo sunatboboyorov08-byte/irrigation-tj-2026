@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор фермера: Машинное орошение</title>
+  <meta
+    name="description"
+    content="Интерактивный расчёт доходности, себестоимости поливной воды и рентабельности культур на каскадах машинного орошения Таджикистана."
+  />
+  <meta property="og:title" content="Калькулятор фермера: Машинное орошение" />
+  <meta
+    property="og:description"
+    content="Интерактивный расчёт доходности, себестоимости поливной воды и рентабельности культур на каскадах машинного орошения Таджикистана."
+  />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <!-- GOOGLE MAPS QUOTA NOTICE BANNER (SHOWN ONLY ON QUOTA EXCEEDED) -->
+  <div id="gmp-quota-banner" class="gmp-quota-banner is-hidden no-print" role="status">
+    <span>
+      Google Maps Platform quota reached. If you are the app owner, visit
+      <a
+        href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+        target="_blank"
+        rel="noopener noreferrer"
+      >maps developer site</a>
+      for instructions to update your account.
+    </span>
+  </div>
+  <!-- TOP HEADER -->
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <a href="#top" id="brand-title" class="brand-link">Калькулятор фермера</a>
+      <nav class="main-nav" aria-label="Primary">
+        <a href="#inputs" id="nav-inputs">Параметры</a>
+        <a href="#verdict" id="nav-verdict">Вердикт</a>
+        <a href="#comparison" id="nav-comparison">Сравнение культур</a>
+        <a href="#structure" id="nav-structure">Структура затрат</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" id="btn-lang-ru" class="lang-btn is-active" data-lang="ru">RU</button>
+        <button type="button" id="btn-lang-tj" class="lang-btn" data-lang="tj">TJ</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PRINT HEADER -->
+  <div id="print-header" class="print-header print-only"></div>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="top" class="container main-content">
+    <div class="hero-bar no-print">
+      <div>
+        <h1 class="hero-title">
+          <span id="hero-title">Калькулятор фермера</span>:
+          <span id="hero-subtitle" class="hero-accent">Машинное орошение</span>
+        </h1>
+        <p id="disclaimer-top" class="disclaimer-line">
+          Учебная расчётная модель · синтетические данные каскада «Ашт»
+        </p>
+      </div>
+      <button type="button" id="btn-reset" class="btn-outline">Сбросить</button>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- LEFT COLUMN: INPUT PANEL -->
+      <div id="inputs" class="inputs-column no-print">
+        <!-- STEP 1: DISTRICT -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="section-title">
+              <span class="section-icon" id="icon-map" aria-hidden="true"></span>
+              <span id="step1-title">1. Район Таджикистана</span>
+            </h2>
+            <p id="step1-hint" class="section-hint">
+              Выберите район расположения вашего участка на машинном орошении.
+            </p>
+          </div>
+          <label for="district-select" class="sr-only" id="district-select-label">Район Таджикистана</label>
+          <select id="district-select" class="select-field"></select>
+          <p id="district-note" class="meta-note"></p>
+
+          <!-- INTERACTIVE TAJIKISTAN MAP SELECTOR -->
+          <div class="map-widget">
+            <div class="map-toolbar">
+              <div class="map-toolbar-text">
+                <div id="map-title" class="map-title">Карта Таджикистана</div>
+                <div id="map-hint" class="map-hint">Найдите любой город или район Таджикистана либо нажмите на метку на карте.</div>
+              </div>
+              <div class="map-toolbar-actions">
+                <button type="button" id="btn-map-all-districts" class="btn-mini">Все 8 полигонов</button>
+                <button type="button" id="btn-map-country" class="btn-mini">Весь Таджикистан</button>
+              </div>
+            </div>
+
+            <div id="map-search-slot" class="map-search-slot"></div>
+
+            <div class="map-frame">
+              <div id="tajikistan-map" class="tajikistan-map" aria-label="Интерактивная карта Таджикистана"></div>
+              <div id="map-status-overlay" class="map-status-overlay is-hidden"></div>
+            </div>
+
+            <div id="map-selected-info" class="map-selected-info is-hidden"></div>
+          </div>
+        </section>
+
+        <!-- STEP 2: PUMP CASCADE LIFT LEVEL + ELECTRICITY & WATER TARIFFS -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="section-title">
+              <span class="section-icon" id="icon-lift" aria-hidden="true"></span>
+              <span id="step2-title">2. Уровень подъёма насоса</span>
+            </h2>
+            <p id="step2-hint" class="section-hint">
+              Чем выше ступень подъёма (напор воды), тем дороже каждый кубометр полива.
+            </p>
+          </div>
+
+          <div id="lift-buttons" class="lift-grid"></div>
+          <div id="lift-meta" class="lift-meta mono"></div>
+
+          <div class="tariffs-divider">
+            <div class="tariffs-grid">
+              <!-- Electricity Tariff -->
+              <div class="tariff-box">
+                <label for="electricity-tariff-input" class="tariff-label">
+                  <span class="tariff-icon" id="icon-zap" aria-hidden="true"></span>
+                  <span id="tariff-el-label">Текущий тариф электроэнергии (2026 г.)</span>
+                </label>
+                <div class="tariff-input-row">
+                  <input
+                    id="electricity-tariff-input"
+                    type="number"
+                    min="0"
+                    max="500"
+                    step="0.01"
+                    value="14.36"
+                    class="number-input mono"
+                  />
+                  <span id="tariff-el-unit" class="unit-label mono">дирам/кВт·ч</span>
+                  <button type="button" id="tariff-el-reset" class="btn-mini is-hidden">14,36 (2026)</button>
+                </div>
+                <p id="tariff-el-hint" class="tariff-hint">
+                  Действующий тариф для насосных станций в Таджикистане. Можно изменить вручную.
+                </p>
+              </div>
+
+              <!-- 1 m³ Water Tariff -->
+              <div class="tariff-box">
+                <label for="water-tariff-input" class="tariff-label">
+                  <span class="tariff-icon" id="icon-drop-tariff" aria-hidden="true"></span>
+                  <span id="tariff-water-label">Тариф подачи 1 м³ воды</span>
+                </label>
+                <div class="tariff-input-row">
+                  <input
+                    id="water-tariff-input"
+                    type="number"
+                    min="0"
+                    max="500"
+                    step="0.5"
+                    value="5"
+                    class="number-input mono"
+                  />
+                  <span id="tariff-water-unit" class="unit-label mono">дирам/м³</span>
+                  <button type="button" id="tariff-water-reset" class="btn-mini is-hidden">5,00</button>
+                </div>
+                <p id="tariff-water-hint" class="tariff-hint">
+                  Плата за подачу одного кубометра поливной воды. Можно указать свой тариф.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3: 10 CROPS -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="section-title">
+              <span class="section-icon" id="icon-crop" aria-hidden="true"></span>
+              <span id="step3-title">3. Выбор культуры</span>
+            </h2>
+            <p id="step3-hint" class="section-hint">
+              Сразу видно, какие культуры дают доход, а какие — убыток на выбранном подъёме.
+            </p>
+          </div>
+          <div id="crop-grid" class="crop-grid"></div>
+          <div id="crop-norm-note" class="crop-norm-note"></div>
+        </section>
+
+        <!-- STEP 4: LAND AREA -->
+        <section class="card">
+          <div class="area-header">
+            <div>
+              <h2 class="section-title">
+                <span class="section-icon" id="icon-area" aria-hidden="true"></span>
+                <span id="step4-title">4. Площадь земли</span>
+              </h2>
+              <p id="step4-hint" class="section-hint">
+                Укажите площадь вашего поля в гектарах от 1 до 200 га.
+              </p>
+            </div>
+            <div class="area-input-wrap">
+              <label for="area-number" class="sr-only" id="area-label-sr">Площадь в гектарах</label>
+              <input
+                id="area-number"
+                type="number"
+                min="1"
+                max="200"
+                step="1"
+                value="10"
+                class="number-input area-number mono"
+              />
+              <span id="area-unit" class="unit-label">га</span>
+            </div>
+          </div>
+
+          <input
+            id="area-slider"
+            type="range"
+            min="1"
+            max="200"
+            step="1"
+            value="10"
+            class="farmer-slider"
+            aria-label="Площадь земли"
+          />
+          <div id="area-presets" class="area-presets"></div>
+        </section>
+
+        <!-- STEP 5: PRICE MODE -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="section-title">
+              <span class="section-icon" id="icon-price" aria-hidden="true"></span>
+              <span id="step5-title">5. Цена продажи урожая</span>
+            </h2>
+            <p id="step5-hint" class="section-hint">
+              Выберите рыночный сценарий (2018–2025 гг.) или введите свою цену на базаре.
+            </p>
+          </div>
+          <div id="price-mode-switch" class="segmented-control" role="radiogroup"></div>
+          <div id="price-controls"></div>
+          <div id="breakeven-line" class="breakeven-line mono"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: VERDICT & CHARTS -->
+      <div id="verdict" class="output-column">
+        <!-- VERDICT CARD -->
+        <section id="verdict-card" class="verdict-card"></section>
+
+        <!-- PROFIT VS LOSS WARNING BOARD -->
+        <section id="warning-board" class="card"></section>
+
+        <!-- 4 BREAKDOWN KPI CARDS -->
+        <section id="kpi-grid" class="kpi-grid"></section>
+
+        <!-- HYDRAULIC SUMMARY -->
+        <section id="hydraulic-strip" class="card card-compact"></section>
+
+        <!-- 10-CROP PROFIT/LOSS CHART -->
+        <section id="comparison" class="card">
+          <div class="chart-header">
+            <div>
+              <h3 id="chart-comp-title" class="section-title">Доход и ущерб по всем 10 культурам</h3>
+              <p id="chart-comp-sub" class="section-hint"></p>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item">
+                <span class="legend-swatch swatch-profit"></span>
+                <span id="legend-profit">Чистый доход (+)</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-loss"></span>
+                <span id="legend-loss">Убыток (−)</span>
+              </span>
+            </div>
+          </div>
+          <div class="chart-box-bar">
+            <canvas id="comparison-canvas"></canvas>
+          </div>
+          <p id="chart-click-hint" class="meta-note">
+            Нажмите на любой столбец графика, чтобы переключиться на эту культуру.
+          </p>
+        </section>
+
+        <!-- COST STRUCTURE CHART -->
+        <section id="structure" class="card">
+          <h3 id="chart-struct-title" class="section-title">Структура выручки и затрат</h3>
+          <p id="chart-struct-sub" class="section-hint chart-sub-gap"></p>
+          <div class="structure-grid">
+            <div class="doughnut-wrap">
+              <canvas id="structure-canvas"></canvas>
+              <div id="doughnut-center" class="doughnut-center"></div>
+            </div>
+            <div id="structure-table" class="structure-table"></div>
+          </div>
+          <p id="structure-note" class="structure-note mono"></p>
+        </section>
+
+        <!-- FARMER MEMO EXPORT -->
+        <section class="card no-print">
+          <div class="export-row">
+            <div>
+              <h3 id="memo-title" class="export-title">Памятка фермера</h3>
+              <p id="memo-desc" class="section-hint">Сохраните расчёт в Google Sheets (Google Drive), Excel (CSV) или распечатайте лист.</p>
+            </div>
+            <div class="export-actions">
+              <button type="button" id="btn-gsheets" class="btn-sheets">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="8" y1="13" x2="16" y2="13"/>
+                  <line x1="8" y1="17" x2="16" y2="17"/>
+                  <line x1="12" y1="10" x2="12" y2="20"/>
+                </svg>
+                <span id="btn-gsheets-label">Сохранить в Google Sheets</span>
+              </button>
+              <button type="button" id="btn-csv" class="btn-primary">Скачать CSV</button>
+              <button type="button" id="btn-print" class="btn-secondary">Печать памятки</button>
+            </div>
+          </div>
+
+          <!-- GOOGLE WORKSPACE AUTH BAR -->
+          <div id="google-auth-bar" class="google-auth-bar">
+            <div id="google-signin-wrap" class="google-signin-wrap">
+              <button type="button" id="btn-google-signin" class="gsi-material-button">
+                <div class="gsi-material-button-state"></div>
+                <div class="gsi-material-button-content-wrapper">
+                  <div class="gsi-material-button-icon">
+                    <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display: block;">
+                      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                      <path fill="none" d="M0 0h48v48H0z"></path>
+                    </svg>
+                  </div>
+                  <span id="btn-google-signin-label" class="gsi-material-button-contents">Sign in with Google</span>
+                </div>
+              </button>
+              <span id="google-auth-hint" class="google-auth-hint">Войдите через Google, чтобы сохранять расчёты как новый файл Google Sheets на Google Drive.</span>
+            </div>
+
+            <div id="google-user-wrap" class="google-user-wrap is-hidden">
+              <div class="google-user-meta">
+                <span class="google-user-dot" aria-hidden="true"></span>
+                <span id="google-user-label" class="google-user-label"></span>
+              </div>
+              <button type="button" id="btn-google-signout" class="btn-mini">Выйти</button>
+            </div>
+          </div>
+
+          <div id="gsheets-status" class="gsheets-status is-hidden" role="status"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <span id="disclaimer-bottom">Учебная расчётная модель · синтетические данные каскада «Ашт»</span>
+      <span id="footer-right" class="mono">Таджикистан · Машинное орошение · 1–5 подъём</span>
+    </div>
+  </footer>
+
+  <!-- MOBILE STICKY VERDICT BAR -->
+  <a id="mobile-bar" href="#verdict" class="mobile-bar no-print"></a>
+
+  <!-- CONFIRMATION MODAL FOR SAVING TO GOOGLE DRIVE / GOOGLE SHEETS -->
+  <div id="gsheets-modal" class="modal-backdrop is-hidden no-print" role="dialog" aria-modal="true" aria-labelledby="gsheets-modal-title">
+    <div class="modal-card">
+      <h3 id="gsheets-modal-title" class="modal-title">Сохранить в Google Drive (Google Sheets)</h3>
+      <p id="gsheets-modal-desc" class="modal-desc">
+        Будет создан новый файл Google Sheets в вашем Google Drive с полными параметрами расчёта, выбранной точкой на карте и сравнением всех 10 культур.
+      </p>
+      <div class="modal-field">
+        <label for="gsheets-filename-input" id="gsheets-filename-label" class="modal-label">Название нового файла</label>
+        <input id="gsheets-filename-input" type="text" class="modal-input" maxlength="160" />
+      </div>
+      <div id="gsheets-modal-summary" class="modal-summary mono"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-gsheets-cancel" class="btn-secondary">Отмена</button>
+        <button type="button" id="btn-gsheets-confirm" class="btn-sheets">Создать и сохранить</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

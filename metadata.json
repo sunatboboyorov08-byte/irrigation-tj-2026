@@ -1,0 +1,6 @@
+{
+  "name": "Калькулятор фермера: Машинное орошение",
+  "description": "Интерактивный расчёт доходности, себестоимости поливной воды и рентабельности культур на каскадах машинного орошения Таджикистана (RU / TJ).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
